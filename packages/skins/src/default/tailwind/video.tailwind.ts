@@ -109,7 +109,8 @@ export const slider = {
 
 export const popup = {
   ...basePopup,
-  base: cn(basePopup.base, surface),
+  popover: cn(surface, basePopup.popover),
+  tooltip: cn(surface, basePopup.tooltip),
 };
 
 /* ==========================================================================
@@ -142,3 +143,4 @@ export { overlay } from './components/overlay';
 export { playbackRate } from './components/playback-rate';
 export { seek } from './components/seek';
 export { time } from './components/time';
+export { tooltipState } from './components/tooltip-state';
