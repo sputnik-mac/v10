@@ -18,7 +18,6 @@ export function createContainerMixin<Store extends PlayerStore>(context: PlayerC
   return <Class extends MediaElementConstructor>(BaseClass: Class) => {
     class PlayerContainerElement extends BaseClass implements PlayerConsumer<Store>, MediaContainer {
       #detach = noop;
-      #observer: MutationObserver | null = null;
       #contextStore: Store | null = null;
 
       constructor(...args: any[]) {
@@ -44,29 +43,11 @@ export function createContainerMixin<Store extends PlayerStore>(context: PlayerC
 
       override connectedCallback() {
         super.connectedCallback();
-
-        this.#observer = new MutationObserver((records) => {
-          if (records.some(hasMediaNode)) this.#attachMedia();
-        });
-
-        this.#observer.observe(this, {
-          childList: true,
-          subtree: true,
-          attributes: true,
-          attributeFilter: ['data-media-element'],
-        });
-
-        // Slotted media elements don't appear in the container's subtree,
-        // so listen for slot reassignments to pick them up.
         this.addEventListener('slotchange', this.#onSlotChange);
-
-        this.#attachMedia();
       }
 
       override disconnectedCallback() {
         super.disconnectedCallback();
-        this.#observer?.disconnect();
-        this.#observer = null;
         this.removeEventListener('slotchange', this.#onSlotChange);
         this.#detach();
       }
@@ -76,14 +57,13 @@ export function createContainerMixin<Store extends PlayerStore>(context: PlayerC
       };
 
       #getSlottedMedia(): HTMLMediaElement | null {
-        const slot = this.querySelector<HTMLSlotElement>('slot[name="media"]');
-        if (!slot) return null;
+        let media = this.querySelector(':scope > [slot=media]');
 
-        for (const el of slot.assignedElements({ flatten: true })) {
-          if (el instanceof HTMLMediaElement) return el;
+        if (media?.nodeName === 'SLOT') {
+          media = (media as HTMLSlotElement).assignedElements({ flatten: true })[0] ?? null;
         }
 
-        return null;
+        return media as HTMLMediaElement | null;
       }
 
       #attachMedia() {
@@ -92,7 +72,7 @@ export function createContainerMixin<Store extends PlayerStore>(context: PlayerC
         const store = this.#contextStore ?? this.store;
         if (!store) return;
 
-        const media = this.querySelector<HTMLMediaElement>('video, audio, [data-media-element]') ?? this.#getSlottedMedia();
+        const media = this.#getSlottedMedia();
 
         if (!media) {
           this.#detach();
@@ -117,25 +97,4 @@ export function createContainerMixin<Store extends PlayerStore>(context: PlayerC
 
     return PlayerContainerElement;
   };
-}
-
-function isMediaNode(node: Node): boolean {
-  return node instanceof HTMLMediaElement || (node instanceof Element && node.hasAttribute('data-media-element'));
-}
-
-function hasMediaNode(record: MutationRecord): boolean {
-  // Attribute mutation: data-media-element was added to a descendant
-  if (record.type === 'attributes' && record.target instanceof Element) {
-    return record.target.hasAttribute('data-media-element');
-  }
-
-  for (const node of record.addedNodes) {
-    if (isMediaNode(node)) return true;
-  }
-
-  for (const node of record.removedNodes) {
-    if (isMediaNode(node)) return true;
-  }
-
-  return false;
 }

@@ -33,7 +33,7 @@ const SEEK_TIME = 10;
 function getTemplateHTML() {
   return /*html*/ `
     <media-container class="${root}">
-      <slot name="media"></slot>
+      <slot name="media" slot="media"></slot>
 
       <div class="${controls}">
         <media-play-button class="${cn(button.base, button.icon, iconState.play.button)}">
