@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isStoreError, StoreError } from '../errors';
+import { isStoreError, StoreError, throwNoTargetError } from '../errors';
 
 describe('errors', () => {
   describe('storeError', () => {
@@ -31,6 +31,14 @@ describe('errors', () => {
       expect(error.code).toBe('NO_TARGET');
       expect(error.message).toBe('No target attached');
       expect(error.cause).toBe(cause);
+    });
+  });
+
+  describe('throwNoTargetError', () => {
+    it('throws a StoreError with a descriptive message', () => {
+      expect(() => throwNoTargetError()).toThrow('NO_TARGET');
+      expect(() => throwNoTargetError()).toThrow('No media element found');
+      expect(() => throwNoTargetError()).toThrow('slot="media"');
     });
   });
 
