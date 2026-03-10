@@ -18,6 +18,7 @@ function generateCdnCode(useCase: UseCase, skin: Skin): string {
   import '${CDN_BASE}/background/player.js';
   import '${CDN_BASE}/background/skin.js';
 </script>
+<link rel="stylesheet" href="${CDN_BASE}/base.css" />
 <link rel="stylesheet" href="${CDN_BASE}/background/skin.css" />`;
   }
 
@@ -27,6 +28,7 @@ function generateCdnCode(useCase: UseCase, skin: Skin): string {
   import '${CDN_BASE}/${group}/player.js';
   import '${CDN_BASE}/${group}/${skinFile}.js';
 </script>
+<link rel="stylesheet" href="${CDN_BASE}/base.css" />
 <link rel="stylesheet" href="${CDN_BASE}/${group}/${skinFile}.css" />`;
 }
 
